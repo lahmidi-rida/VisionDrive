@@ -1,0 +1,1726 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VisionDrive · Driving lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d151b;color:#ecf3f5;font:14px/1.5 system-ui,sans-serif;color-scheme:dark}
+main{width:min(1300px,94%);margin:auto;padding-bottom:24px}
+header,.row,nav,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{min-height:78px;border-bottom:1px solid #324048;margin-bottom:22px;padding:12px 0}
+.brand{font-size:23px;font-weight:750;letter-spacing:-1px}.brand span,#state,#speed b{color:#74ebd0}
+nav,.actions{justify-content:flex-start}
+button,select{font:inherit;color:inherit;background:#1f303a;border:1px solid #384d58;border-radius:9px;padding:9px 14px;cursor:pointer}
+button:hover,button.on{border-color:#74ebd0;color:#74ebd0}
+button.primary{background:#74ebd0;border-color:#74ebd0;color:#102222;font-weight:650}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px}
+section,.stat{background:#142129;border:1px solid #2a3b44;border-radius:16px;padding:18px;min-width:0}
+.viewer{position:relative;overflow:hidden;border-radius:16px;background:#19262e}
+#road{width:100%;display:block;aspect-ratio:16/9}
+.hud{position:absolute;top:14px;left:14px;background:#091822d9;border-radius:10px;padding:9px 14px;font:13px monospace}
+#speed{position:absolute;bottom:14px;left:14px;font-size:13px;background:#0d1824d9;padding:6px 14px;border-radius:10px}
+#speed b{font-size:27px;font-weight:650}
+#view{position:absolute;top:14px;right:14px;background:#091822dc}
+.actions{margin:14px 0}.actions button{flex:auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat{padding:13px}.stat strong{display:block;font-size:21px;font-weight:600}
+label,small,footer,p,th{color:#a9bec8;font-size:13px}
+h1,h2{margin:0 0 12px;letter-spacing:-.5px}h1{font-size:23px}h2{font-size:17px}
+label{display:block;margin:12px 0 5px}
+select,input[type=range]{width:100%;accent-color:#74ebd0}
+input{accent-color:#74ebd0}
+output{color:#e7f9ff;font-family:monospace}
+#sensor{width:100%;image-rendering:pixelated;display:block;margin:10px 0;border-radius:8px;background:#222}
+#chart{display:block;width:100%;height:100px}
+hr{border:0;border-top:1px solid #324048;margin:18px 0}
+table{border-collapse:collapse;white-space:nowrap;width:100%;text-align:left;font-variant-numeric:tabular-nums}
+td,th{padding:13px 10px;border-bottom:1px solid #31424b}
+.scroll{overflow:auto}footer{margin-top:17px}
+#alert{color:#ffb286}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hud,#view,#speed{font-size:11px;padding:5px 8px;top:7px}.hud,#speed{left:7px}#speed{top:auto;bottom:7px}#speed b{font-size:18px}#view{right:7px}#sensor{max-width:420px}button{padding:8px 10px}.actions button{font-size:12px}}
+#studyGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:22px;margin:20px 0}
+#studyGrid article{background:#0d181f;border:1px solid #324048;border-radius:14px;padding:18px}
+#stopBar{width:100%;accent-color:#74ebd0}
+#points{width:100%;display:block;background:#1c2b36;margin:14px 0;border-radius:10px}
+#matrix td{text-align:center;font-weight:700}
+#matrix{width:100%;min-width:0}
+#matrix td,#matrix th{padding:8px 4px;font-size:13px}
+</style></head><body><main>
+<header><div class="brand"><span>◩</span> VisionDrive</div><nav><button id="lab" class="on">Simulator</button><button id="results">Benchmarks</button></nav></header>
+<div id="sim"><div class="grid"><div>
+<div class="viewer"><canvas id="road" width="960" height="540" aria-label="Driving scene"></canvas><div class="hud"><b id="state">Cruise</b> · <span id="phase"></span></div><button id="view">Driver view</button><div id="speed"><b id="velocity">0</b> km/h</div></div>
+<div class="actions"><button class="primary" id="pause">Pause</button><button id="reset">Restart</button><button id="brake">Stop lead car</button><button id="csv">Export CSV ↓</button></div>
+<div class="stats" id="stats"></div>
+<section><div class="row"><h2>Tracking error</h2><small>Last 12 s · ±2 m</small></div><canvas id="chart" width="840" height="100"></canvas><small id="alert"></small></section>
+</div>
+<section><h2>Scenario controls</h2>
+<label for="scenario">Traffic</label><select id="scenario"></select>
+<label for="weather">Weather</label><select id="weather"><option value="clear">Clear</option><option value="rain">Rain</option><option value="fog">Fog</option></select>
+<label for="sight">Obstacle detection range</label><select id="sight"><option value="Infinity">Unlimited</option><option>15</option><option>25</option><option>40</option><option>60</option></select>
+<label><input type="checkbox" id="guard"> Limit speed and enable emergency braking</label>
+<small id="distanceInfo"></small><progress id="stopBar" max="100" value="0"></progress>
+<button id="demo">Try 25 m in rain</button>
+<label for="mode">Lane sensor</label><select id="mode"><option value="camera">Pixel camera</option><option value="learned">Trained pixel classifier</option><option value="scan">Original scanline</option></select>
+<label class="row" for="target">Target speed <output id="speedOut"></output></label><input id="target" type="range" min="5" max="32" value="22">
+<label class="row" for="grip">Grip <output id="gripOut"></output></label><input id="grip" type="range" min="30" max="100" value="100">
+<label class="row" for="noise">Pixel dropout <output id="noiseOut"></output></label><input id="noise" type="range" min="0" max="100" value="3">
+<label><input type="checkbox" id="auto" checked> Enable controller</label>
+<small>Disable for arrow keys or hold the buttons below.</small><div class="actions" style="touch-action:none"><button id="left">←</button><button id="up">Gas</button><button id="down">Brake</button><button id="right">→</button></div>
+<hr><div class="row"><b>Camera input</b><small id="detected"></small></div>
+<canvas id="sensor" width="240" height="84"></canvas>
+<small id="caption">White pixels are synthetic lane paint. Teal dots mark accepted lane centers.</small>
+</section></div></div>
+<section id="bench" hidden><div class="row"><h1>Sensor comparison</h1><button id="json">Raw results ↓</button></div>
+<div id="studyGrid">
+<article><h2>Stopping in limited visibility</h2>
+<p>Failures per three target speeds. Each cell compares standard driving with the speed limit and emergency brake enabled.</p>
+<table id="matrix"><thead><tr><th>Range</th><th>Clear</th><th>Rain</th><th>Fog</th></tr></thead><tbody id="pairs"></tbody></table>
+<p id="trade"></p><small>One seed, stationary roadblock, pixel camera. Select Try 25 m in rain in the simulator to replay a case.</small></article>
+<article><h2>Highway frames</h2><select id="frame" aria-label="Road image"></select>
+<svg id="points" viewBox="0 0 960 250" role="img" aria-label="Estimated left and right lane positions at two image rows"></svg>
+<small>White rings show approximate reference points. <span style="color:#fbb970">Orange shows edges.</span> <span style="color:#74ebd0">Teal shows paint.</span></small>
+<p id="errors"></p><small>Six Udacity stills, 24 estimated positions. Independent from the driving controller. The schematic connects samples at image rows 360 and 480.</small></article></div>
+<h2>Standard trials</h2><p>162 recorded trials · 6 scenarios × 3 weather settings × 3 seeds × 3 sensors. Each trial runs for up to 30 simulated seconds. The table uses fixed presets, independent of the simulator controls.</p>
+<div class="scroll"><table><thead><tr><th>Sensor</th><th>Weather</th><th>Trials</th><th>Mean RMSE</th><th>Lane loss</th><th>Failures</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p>RMSE measures lateral error against the planned path. Lane loss includes the scripted four-second outage in three trials per row. A failure is a collision or a departure from the permitted corridor.</p>
+<h2>What changed in fog?</h2><p>The camera rejects rows with missing or inconsistent markings. This reduced average path error in the fog trials but produced more missing estimates. Braking on missing observations can also reduce distance traveled. Compare all three measures before choosing a sensor.</p></section>
+<footer>Local simulation · Fixed 60 Hz physics · Synthetic pixels and scripted traffic · For education only</footer>
+</main><script>const trainedWeights={
+  "weights": [
+    0.03027461564116538,
+    0.18014855724580217
+  ],
+  "bias": -12.339320318942642,
+  "synthetic_precision": 0.979706877113867,
+  "synthetic_recall": 0.9786036036036037
+};const trials=[{"mode":"scan","scenario":"crossing","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":294.84,"rmse":0.052,"clearance":445.58,"lost":0},{"mode":"scan","scenario":"crossing","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":294.84,"rmse":0.051,"clearance":445.58,"lost":0},{"mode":"scan","scenario":"crossing","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":294.83,"rmse":0.05,"clearance":445.58,"lost":0},{"mode":"scan","scenario":"crossing","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":294.54,"rmse":0.074,"clearance":445.58,"lost":2},{"mode":"scan","scenario":"crossing","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":294.93,"rmse":0.079,"clearance":445.58,"lost":1},{"mode":"scan","scenario":"crossing","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":295.3,"rmse":0.055,"clearance":445.58,"lost":0},{"mode":"scan","scenario":"crossing","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":294.17,"rmse":0.092,"clearance":445.58,"lost":2},{"mode":"scan","scenario":"crossing","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":294.49,"rmse":0.079,"clearance":445.58,"lost":2},{"mode":"scan","scenario":"crossing","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":294.5,"rmse":0.083,"clearance":445.58,"lost":1},{"mode":"scan","scenario":"cruise","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":364.61,"rmse":0.06,"clearance":15.75,"lost":0},{"mode":"scan","scenario":"cruise","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":364.61,"rmse":0.056,"clearance":15.75,"lost":0},{"mode":"scan","scenario":"cruise","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":364.61,"rmse":0.057,"clearance":15.76,"lost":0},{"mode":"scan","scenario":"cruise","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":364.51,"rmse":0.086,"clearance":15.89,"lost":2},{"mode":"scan","scenario":"cruise","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":364.51,"rmse":0.082,"clearance":15.89,"lost":1},{"mode":"scan","scenario":"cruise","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":364.52,"rmse":0.075,"clearance":15.88,"lost":0},{"mode":"scan","scenario":"cruise","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":364.55,"rmse":0.102,"clearance":15.85,"lost":3},{"mode":"scan","scenario":"cruise","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":364.58,"rmse":0.071,"clearance":15.82,"lost":4},{"mode":"scan","scenario":"cruise","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":364.54,"rmse":0.11,"clearance":15.86,"lost":2},{"mode":"scan","scenario":"pass","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":536.54,"rmse":0.429,"clearance":1.99,"lost":0},{"mode":"scan","scenario":"pass","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":536.55,"rmse":0.431,"clearance":1.98,"lost":0},{"mode":"scan","scenario":"pass","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":536.54,"rmse":0.421,"clearance":1.99,"lost":0},{"mode":"scan","scenario":"pass","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":534.37,"rmse":0.437,"clearance":1.91,"lost":1},{"mode":"scan","scenario":"pass","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":534.49,"rmse":0.437,"clearance":2,"lost":0},{"mode":"scan","scenario":"pass","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":534.52,"rmse":0.419,"clearance":1.97,"lost":0},{"mode":"scan","scenario":"pass","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":534.27,"rmse":0.436,"clearance":1.94,"lost":6},{"mode":"scan","scenario":"pass","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":534.34,"rmse":0.44,"clearance":2.03,"lost":4},{"mode":"scan","scenario":"pass","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":534.71,"rmse":0.437,"clearance":2.04,"lost":2},{"mode":"scan","scenario":"blocked","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.043,"clearance":3,"lost":0},{"mode":"scan","scenario":"blocked","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.037,"clearance":3,"lost":0},{"mode":"scan","scenario":"blocked","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.031,"clearance":3,"lost":0},{"mode":"scan","scenario":"blocked","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.043,"clearance":3,"lost":1},{"mode":"scan","scenario":"blocked","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.051,"clearance":3,"lost":1},{"mode":"scan","scenario":"blocked","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.052,"clearance":3,"lost":0},{"mode":"scan","scenario":"blocked","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.069,"clearance":3,"lost":3},{"mode":"scan","scenario":"blocked","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.055,"clearance":3,"lost":3},{"mode":"scan","scenario":"blocked","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.054,"clearance":3,"lost":1},{"mode":"scan","scenario":"brake","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.045,"clearance":3,"lost":0},{"mode":"scan","scenario":"brake","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.052,"clearance":3,"lost":0},{"mode":"scan","scenario":"brake","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.044,"clearance":3,"lost":0},{"mode":"scan","scenario":"brake","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.07,"clearance":3,"lost":1},{"mode":"scan","scenario":"brake","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.055,"clearance":3,"lost":0},{"mode":"scan","scenario":"brake","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.045,"clearance":3,"lost":0},{"mode":"scan","scenario":"brake","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.071,"clearance":3,"lost":9},{"mode":"scan","scenario":"brake","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.081,"clearance":3,"lost":5},{"mode":"scan","scenario":"brake","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.067,"clearance":3,"lost":3},{"mode":"scan","scenario":"blackout","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":370.67,"rmse":0.281,"clearance":74.73,"lost":240},{"mode":"scan","scenario":"blackout","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":370.68,"rmse":0.223,"clearance":74.72,"lost":240},{"mode":"scan","scenario":"blackout","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":370.69,"rmse":0.192,"clearance":74.71,"lost":240},{"mode":"scan","scenario":"blackout","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":369.79,"rmse":0.273,"clearance":75.61,"lost":240},{"mode":"scan","scenario":"blackout","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":369.69,"rmse":0.284,"clearance":75.71,"lost":241},{"mode":"scan","scenario":"blackout","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":369.78,"rmse":0.286,"clearance":75.62,"lost":240},{"mode":"scan","scenario":"blackout","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":368.49,"rmse":0.187,"clearance":76.91,"lost":246},{"mode":"scan","scenario":"blackout","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":368.37,"rmse":0.198,"clearance":77.03,"lost":244},{"mode":"scan","scenario":"blackout","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":368.81,"rmse":0.205,"clearance":76.59,"lost":243},{"mode":"camera","scenario":"crossing","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":294.84,"rmse":0.052,"clearance":445.58,"lost":0},{"mode":"camera","scenario":"crossing","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":294.84,"rmse":0.052,"clearance":445.58,"lost":0},{"mode":"camera","scenario":"crossing","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":294.84,"rmse":0.051,"clearance":445.58,"lost":0},{"mode":"camera","scenario":"crossing","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":295.26,"rmse":0.051,"clearance":445.58,"lost":3},{"mode":"camera","scenario":"crossing","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":295.32,"rmse":0.051,"clearance":445.58,"lost":0},{"mode":"camera","scenario":"crossing","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":295.38,"rmse":0.052,"clearance":445.58,"lost":4},{"mode":"camera","scenario":"crossing","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":289.76,"rmse":0.045,"clearance":445.58,"lost":39},{"mode":"camera","scenario":"crossing","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":289.68,"rmse":0.048,"clearance":445.58,"lost":40},{"mode":"camera","scenario":"crossing","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":290.9,"rmse":0.049,"clearance":445.58,"lost":66},{"mode":"camera","scenario":"cruise","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":364.61,"rmse":0.054,"clearance":15.75,"lost":0},{"mode":"camera","scenario":"cruise","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":364.61,"rmse":0.054,"clearance":15.75,"lost":0},{"mode":"camera","scenario":"cruise","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":364.61,"rmse":0.054,"clearance":15.75,"lost":0},{"mode":"camera","scenario":"cruise","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":364.51,"rmse":0.055,"clearance":15.89,"lost":3},{"mode":"camera","scenario":"cruise","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":364.52,"rmse":0.055,"clearance":15.88,"lost":3},{"mode":"camera","scenario":"cruise","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":364.51,"rmse":0.055,"clearance":15.89,"lost":3},{"mode":"camera","scenario":"cruise","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":364.6,"rmse":0.053,"clearance":15.8,"lost":37},{"mode":"camera","scenario":"cruise","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":364.6,"rmse":0.053,"clearance":15.8,"lost":27},{"mode":"camera","scenario":"cruise","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":364.57,"rmse":0.051,"clearance":15.83,"lost":49},{"mode":"camera","scenario":"pass","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":536.55,"rmse":0.435,"clearance":1.99,"lost":0},{"mode":"camera","scenario":"pass","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":536.55,"rmse":0.435,"clearance":1.99,"lost":0},{"mode":"camera","scenario":"pass","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":536.55,"rmse":0.435,"clearance":1.99,"lost":0},{"mode":"camera","scenario":"pass","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":531.5,"rmse":0.436,"clearance":1.99,"lost":8},{"mode":"camera","scenario":"pass","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":532.28,"rmse":0.436,"clearance":1.99,"lost":14},{"mode":"camera","scenario":"pass","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":530.15,"rmse":0.435,"clearance":1.99,"lost":16},{"mode":"camera","scenario":"pass","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":501.37,"rmse":0.43,"clearance":2,"lost":134},{"mode":"camera","scenario":"pass","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":504.45,"rmse":0.427,"clearance":2.01,"lost":123},{"mode":"camera","scenario":"pass","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":472.11,"rmse":0.43,"clearance":2.01,"lost":152},{"mode":"camera","scenario":"blocked","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.039,"clearance":3,"lost":0},{"mode":"camera","scenario":"blocked","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.039,"clearance":3,"lost":0},{"mode":"camera","scenario":"blocked","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.039,"clearance":3,"lost":0},{"mode":"camera","scenario":"blocked","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.039,"clearance":3,"lost":2},{"mode":"camera","scenario":"blocked","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.04,"clearance":3,"lost":0},{"mode":"camera","scenario":"blocked","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.039,"clearance":3,"lost":3},{"mode":"camera","scenario":"blocked","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.039,"clearance":3,"lost":10},{"mode":"camera","scenario":"blocked","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.039,"clearance":3,"lost":8},{"mode":"camera","scenario":"blocked","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.037,"clearance":3,"lost":93},{"mode":"camera","scenario":"brake","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.048,"clearance":3,"lost":0},{"mode":"camera","scenario":"brake","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.048,"clearance":3,"lost":0},{"mode":"camera","scenario":"brake","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.048,"clearance":3,"lost":0},{"mode":"camera","scenario":"brake","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.047,"clearance":3,"lost":2},{"mode":"camera","scenario":"brake","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.048,"clearance":3,"lost":1},{"mode":"camera","scenario":"brake","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.047,"clearance":3,"lost":4},{"mode":"camera","scenario":"brake","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.048,"clearance":3,"lost":16},{"mode":"camera","scenario":"brake","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.047,"clearance":3,"lost":12},{"mode":"camera","scenario":"brake","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.046,"clearance":3,"lost":45},{"mode":"camera","scenario":"blackout","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":370.69,"rmse":0.221,"clearance":74.71,"lost":240},{"mode":"camera","scenario":"blackout","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":370.69,"rmse":0.221,"clearance":74.71,"lost":240},{"mode":"camera","scenario":"blackout","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":370.69,"rmse":0.222,"clearance":74.71,"lost":240},{"mode":"camera","scenario":"blackout","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":368.06,"rmse":0.261,"clearance":77.34,"lost":243},{"mode":"camera","scenario":"blackout","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":369.2,"rmse":0.243,"clearance":76.2,"lost":245},{"mode":"camera","scenario":"blackout","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":367.32,"rmse":0.262,"clearance":78.08,"lost":247},{"mode":"camera","scenario":"blackout","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":356.8,"rmse":0.253,"clearance":88.6,"lost":291},{"mode":"camera","scenario":"blackout","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":356.13,"rmse":0.25,"clearance":89.27,"lost":294},{"mode":"camera","scenario":"blackout","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":326.63,"rmse":0.121,"clearance":118.77,"lost":339},{"mode":"learned","scenario":"crossing","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":294.84,"rmse":0.052,"clearance":445.58,"lost":0},{"mode":"learned","scenario":"crossing","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":294.84,"rmse":0.052,"clearance":445.58,"lost":0},{"mode":"learned","scenario":"crossing","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":294.84,"rmse":0.051,"clearance":445.58,"lost":0},{"mode":"learned","scenario":"crossing","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":295.26,"rmse":0.051,"clearance":445.58,"lost":3},{"mode":"learned","scenario":"crossing","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":295.32,"rmse":0.051,"clearance":445.58,"lost":0},{"mode":"learned","scenario":"crossing","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":295.38,"rmse":0.052,"clearance":445.58,"lost":4},{"mode":"learned","scenario":"crossing","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":289.76,"rmse":0.045,"clearance":445.58,"lost":39},{"mode":"learned","scenario":"crossing","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":289.68,"rmse":0.048,"clearance":445.58,"lost":40},{"mode":"learned","scenario":"crossing","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":290.9,"rmse":0.049,"clearance":445.58,"lost":66},{"mode":"learned","scenario":"cruise","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":364.61,"rmse":0.054,"clearance":15.75,"lost":0},{"mode":"learned","scenario":"cruise","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":364.61,"rmse":0.054,"clearance":15.75,"lost":0},{"mode":"learned","scenario":"cruise","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":364.61,"rmse":0.054,"clearance":15.75,"lost":0},{"mode":"learned","scenario":"cruise","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":364.51,"rmse":0.055,"clearance":15.89,"lost":3},{"mode":"learned","scenario":"cruise","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":364.52,"rmse":0.055,"clearance":15.88,"lost":3},{"mode":"learned","scenario":"cruise","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":364.51,"rmse":0.055,"clearance":15.89,"lost":3},{"mode":"learned","scenario":"cruise","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":364.6,"rmse":0.053,"clearance":15.8,"lost":37},{"mode":"learned","scenario":"cruise","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":364.6,"rmse":0.053,"clearance":15.8,"lost":27},{"mode":"learned","scenario":"cruise","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":364.57,"rmse":0.051,"clearance":15.83,"lost":49},{"mode":"learned","scenario":"pass","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":536.55,"rmse":0.435,"clearance":1.99,"lost":0},{"mode":"learned","scenario":"pass","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":536.55,"rmse":0.435,"clearance":1.99,"lost":0},{"mode":"learned","scenario":"pass","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":536.55,"rmse":0.435,"clearance":1.99,"lost":0},{"mode":"learned","scenario":"pass","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":531.5,"rmse":0.436,"clearance":1.99,"lost":8},{"mode":"learned","scenario":"pass","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":532.28,"rmse":0.436,"clearance":1.99,"lost":14},{"mode":"learned","scenario":"pass","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":530.15,"rmse":0.435,"clearance":1.99,"lost":16},{"mode":"learned","scenario":"pass","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":501.37,"rmse":0.43,"clearance":2,"lost":134},{"mode":"learned","scenario":"pass","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":504.45,"rmse":0.427,"clearance":2.01,"lost":123},{"mode":"learned","scenario":"pass","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":472.11,"rmse":0.43,"clearance":2.01,"lost":152},{"mode":"learned","scenario":"blocked","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.039,"clearance":3,"lost":0},{"mode":"learned","scenario":"blocked","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.039,"clearance":3,"lost":0},{"mode":"learned","scenario":"blocked","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.039,"clearance":3,"lost":0},{"mode":"learned","scenario":"blocked","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.039,"clearance":3,"lost":2},{"mode":"learned","scenario":"blocked","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.04,"clearance":3,"lost":0},{"mode":"learned","scenario":"blocked","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.039,"clearance":3,"lost":3},{"mode":"learned","scenario":"blocked","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.039,"clearance":3,"lost":10},{"mode":"learned","scenario":"blocked","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.039,"clearance":3,"lost":8},{"mode":"learned","scenario":"blocked","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":122.4,"rmse":0.037,"clearance":3,"lost":93},{"mode":"learned","scenario":"brake","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.048,"clearance":3,"lost":0},{"mode":"learned","scenario":"brake","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.048,"clearance":3,"lost":0},{"mode":"learned","scenario":"brake","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.048,"clearance":3,"lost":0},{"mode":"learned","scenario":"brake","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.047,"clearance":3,"lost":2},{"mode":"learned","scenario":"brake","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.048,"clearance":3,"lost":1},{"mode":"learned","scenario":"brake","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.047,"clearance":3,"lost":4},{"mode":"learned","scenario":"brake","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.048,"clearance":3,"lost":16},{"mode":"learned","scenario":"brake","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.047,"clearance":3,"lost":12},{"mode":"learned","scenario":"brake","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":178.4,"rmse":0.046,"clearance":3,"lost":45},{"mode":"learned","scenario":"blackout","sky":"clear","seed":47,"steps":1800,"failed":false,"reason":"—","distance":370.69,"rmse":0.221,"clearance":74.71,"lost":240},{"mode":"learned","scenario":"blackout","sky":"clear","seed":81,"steps":1800,"failed":false,"reason":"—","distance":370.69,"rmse":0.221,"clearance":74.71,"lost":240},{"mode":"learned","scenario":"blackout","sky":"clear","seed":103,"steps":1800,"failed":false,"reason":"—","distance":370.69,"rmse":0.222,"clearance":74.71,"lost":240},{"mode":"learned","scenario":"blackout","sky":"rain","seed":47,"steps":1800,"failed":false,"reason":"—","distance":368.06,"rmse":0.261,"clearance":77.34,"lost":243},{"mode":"learned","scenario":"blackout","sky":"rain","seed":81,"steps":1800,"failed":false,"reason":"—","distance":369.2,"rmse":0.243,"clearance":76.2,"lost":245},{"mode":"learned","scenario":"blackout","sky":"rain","seed":103,"steps":1800,"failed":false,"reason":"—","distance":367.32,"rmse":0.262,"clearance":78.08,"lost":247},{"mode":"learned","scenario":"blackout","sky":"fog","seed":47,"steps":1800,"failed":false,"reason":"—","distance":356.8,"rmse":0.253,"clearance":88.6,"lost":291},{"mode":"learned","scenario":"blackout","sky":"fog","seed":81,"steps":1800,"failed":false,"reason":"—","distance":356.13,"rmse":0.25,"clearance":89.27,"lost":294},{"mode":"learned","scenario":"blackout","sky":"fog","seed":103,"steps":1800,"failed":false,"reason":"—","distance":326.63,"rmse":0.121,"clearance":118.77,"lost":339}];
+const visibilityRuns=[
+  {
+    "sky": "clear",
+    "sight": 15,
+    "target": 16,
+    "guard": false,
+    "peak": 15.754,
+    "arrival": 10,
+    "emergencyFrames": 0,
+    "failed": true,
+    "status": "Collision",
+    "clearance": 0,
+    "stopped": false
+  },
+  {
+    "sky": "clear",
+    "sight": 15,
+    "target": 16,
+    "guard": true,
+    "peak": 12.41,
+    "arrival": 10.733,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.972,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 15,
+    "target": 22,
+    "guard": false,
+    "peak": 19.675,
+    "arrival": 9.417,
+    "emergencyFrames": 0,
+    "failed": true,
+    "status": "Collision",
+    "clearance": 0,
+    "stopped": false
+  },
+  {
+    "sky": "clear",
+    "sight": 15,
+    "target": 22,
+    "guard": true,
+    "peak": 12.41,
+    "arrival": 10.683,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.969,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 15,
+    "target": 30,
+    "guard": false,
+    "peak": 21.855,
+    "arrival": 9.233,
+    "emergencyFrames": 0,
+    "failed": true,
+    "status": "Collision",
+    "clearance": 0,
+    "stopped": false
+  },
+  {
+    "sky": "clear",
+    "sight": 15,
+    "target": 30,
+    "guard": true,
+    "peak": 12.41,
+    "arrival": 10.667,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.972,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 25,
+    "target": 16,
+    "guard": false,
+    "peak": 15.643,
+    "arrival": 10,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.995,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 25,
+    "target": 16,
+    "guard": true,
+    "peak": 15.643,
+    "arrival": 10,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.995,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 25,
+    "target": 22,
+    "guard": false,
+    "peak": 19.207,
+    "arrival": 9.417,
+    "emergencyFrames": 0,
+    "failed": true,
+    "status": "Collision",
+    "clearance": 0,
+    "stopped": false
+  },
+  {
+    "sky": "clear",
+    "sight": 25,
+    "target": 22,
+    "guard": true,
+    "peak": 17.146,
+    "arrival": 9.517,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.972,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 25,
+    "target": 30,
+    "guard": false,
+    "peak": 21.027,
+    "arrival": 9.233,
+    "emergencyFrames": 0,
+    "failed": true,
+    "status": "Collision",
+    "clearance": 0,
+    "stopped": false
+  },
+  {
+    "sky": "clear",
+    "sight": 25,
+    "target": 30,
+    "guard": true,
+    "peak": 17.146,
+    "arrival": 9.45,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.98,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 40,
+    "target": 16,
+    "guard": false,
+    "peak": 15.377,
+    "arrival": 10.2,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 40,
+    "target": 16,
+    "guard": true,
+    "peak": 15.377,
+    "arrival": 10.2,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 40,
+    "target": 22,
+    "guard": false,
+    "peak": 18.283,
+    "arrival": 9.617,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 40,
+    "target": 22,
+    "guard": true,
+    "peak": 18.283,
+    "arrival": 9.617,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 40,
+    "target": 30,
+    "guard": false,
+    "peak": 19.606,
+    "arrival": 9.4,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 40,
+    "target": 30,
+    "guard": true,
+    "peak": 19.606,
+    "arrival": 9.4,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 60,
+    "target": 16,
+    "guard": false,
+    "peak": 14.698,
+    "arrival": 10.5,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 60,
+    "target": 16,
+    "guard": true,
+    "peak": 14.698,
+    "arrival": 10.5,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 60,
+    "target": 22,
+    "guard": false,
+    "peak": 16.654,
+    "arrival": 9.967,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 60,
+    "target": 22,
+    "guard": true,
+    "peak": 16.654,
+    "arrival": 9.967,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 60,
+    "target": 30,
+    "guard": false,
+    "peak": 17.419,
+    "arrival": 9.8,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  },
+  {
+    "sky": "clear",
+    "sight": 60,
+    "target": 30,
+    "guard": true,
+    "peak": 17.419,
+    "arrival": 9.8,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  },
+  {
+    "sky": "rain",
+    "sight": 15,
+    "target": 16,
+    "guard": false,
+    "peak": 15.754,
+    "arrival": 10.1,
+    "emergencyFrames": 0,
+    "failed": true,
+    "status": "Collision",
+    "clearance": 0,
+    "stopped": false
+  },
+  {
+    "sky": "rain",
+    "sight": 15,
+    "target": 16,
+    "guard": true,
+    "peak": 10.005,
+    "arrival": 12.233,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.993,
+    "stopped": true
+  },
+  {
+    "sky": "rain",
+    "sight": 15,
+    "target": 22,
+    "guard": false,
+    "peak": 19.678,
+    "arrival": 9.517,
+    "emergencyFrames": 0,
+    "failed": true,
+    "status": "Collision",
+    "clearance": 0,
+    "stopped": false
+  },
+  {
+    "sky": "rain",
+    "sight": 15,
+    "target": 22,
+    "guard": true,
+    "peak": 10.005,
+    "arrival": 12.217,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.993,
+    "stopped": true
+  },
+  {
+    "sky": "rain",
+    "sight": 15,
+    "target": 30,
+    "guard": false,
+    "peak": 21.861,
+    "arrival": 9.317,
+    "emergencyFrames": 0,
+    "failed": true,
+    "status": "Collision",
+    "clearance": 0,
+    "stopped": false
+  },
+  {
+    "sky": "rain",
+    "sight": 15,
+    "target": 30,
+    "guard": true,
+    "peak": 10.005,
+    "arrival": 12.2,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.992,
+    "stopped": true
+  },
+  {
+    "sky": "rain",
+    "sight": 25,
+    "target": 16,
+    "guard": false,
+    "peak": 15.64,
+    "arrival": 10.1,
+    "emergencyFrames": 0,
+    "failed": true,
+    "status": "Collision",
+    "clearance": 0,
+    "stopped": false
+  },
+  {
+    "sky": "rain",
+    "sight": 25,
+    "target": 16,
+    "guard": true,
+    "peak": 13.824,
+    "arrival": 10.367,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.991,
+    "stopped": true
+  },
+  {
+    "sky": "rain",
+    "sight": 25,
+    "target": 22,
+    "guard": false,
+    "peak": 19.193,
+    "arrival": 9.517,
+    "emergencyFrames": 0,
+    "failed": true,
+    "status": "Collision",
+    "clearance": 0,
+    "stopped": false
+  },
+  {
+    "sky": "rain",
+    "sight": 25,
+    "target": 22,
+    "guard": true,
+    "peak": 13.824,
+    "arrival": 10.267,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.99,
+    "stopped": true
+  },
+  {
+    "sky": "rain",
+    "sight": 25,
+    "target": 30,
+    "guard": false,
+    "peak": 21.033,
+    "arrival": 9.317,
+    "emergencyFrames": 0,
+    "failed": true,
+    "status": "Collision",
+    "clearance": 0,
+    "stopped": false
+  },
+  {
+    "sky": "rain",
+    "sight": 25,
+    "target": 30,
+    "guard": true,
+    "peak": 13.824,
+    "arrival": 10.233,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.993,
+    "stopped": true
+  },
+  {
+    "sky": "rain",
+    "sight": 40,
+    "target": 16,
+    "guard": false,
+    "peak": 15.372,
+    "arrival": 10.3,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.997,
+    "stopped": true
+  },
+  {
+    "sky": "rain",
+    "sight": 40,
+    "target": 16,
+    "guard": true,
+    "peak": 15.372,
+    "arrival": 10.3,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.997,
+    "stopped": true
+  },
+  {
+    "sky": "rain",
+    "sight": 40,
+    "target": 22,
+    "guard": false,
+    "peak": 18.287,
+    "arrival": 9.633,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.936,
+    "stopped": true
+  },
+  {
+    "sky": "rain",
+    "sight": 40,
+    "target": 22,
+    "guard": true,
+    "peak": 18.1,
+    "arrival": 9.65,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.994,
+    "stopped": true
+  },
+  {
+    "sky": "rain",
+    "sight": 40,
+    "target": 30,
+    "guard": false,
+    "peak": 19.612,
+    "arrival": 9.433,
+    "emergencyFrames": 0,
+    "failed": true,
+    "status": "Collision",
+    "clearance": 0,
+    "stopped": false
+  },
+  {
+    "sky": "rain",
+    "sight": 40,
+    "target": 30,
+    "guard": true,
+    "peak": 18.1,
+    "arrival": 9.55,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.993,
+    "stopped": true
+  },
+  {
+    "sky": "rain",
+    "sight": 60,
+    "target": 16,
+    "guard": false,
+    "peak": 14.689,
+    "arrival": 10.733,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.997,
+    "stopped": true
+  },
+  {
+    "sky": "rain",
+    "sight": 60,
+    "target": 16,
+    "guard": true,
+    "peak": 14.689,
+    "arrival": 10.733,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.997,
+    "stopped": true
+  },
+  {
+    "sky": "rain",
+    "sight": 60,
+    "target": 22,
+    "guard": false,
+    "peak": 16.632,
+    "arrival": 10.217,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.997,
+    "stopped": true
+  },
+  {
+    "sky": "rain",
+    "sight": 60,
+    "target": 22,
+    "guard": true,
+    "peak": 16.632,
+    "arrival": 10.217,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.997,
+    "stopped": true
+  },
+  {
+    "sky": "rain",
+    "sight": 60,
+    "target": 30,
+    "guard": false,
+    "peak": 17.391,
+    "arrival": 10.067,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.997,
+    "stopped": true
+  },
+  {
+    "sky": "rain",
+    "sight": 60,
+    "target": 30,
+    "guard": true,
+    "peak": 17.391,
+    "arrival": 10.067,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.997,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 15,
+    "target": 16,
+    "guard": false,
+    "peak": 15.665,
+    "arrival": 10.367,
+    "emergencyFrames": 0,
+    "failed": true,
+    "status": "Collision",
+    "clearance": 0,
+    "stopped": false
+  },
+  {
+    "sky": "fog",
+    "sight": 15,
+    "target": 16,
+    "guard": true,
+    "peak": 11.441,
+    "arrival": 11.55,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 3,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 15,
+    "target": 22,
+    "guard": false,
+    "peak": 19.18,
+    "arrival": 9.833,
+    "emergencyFrames": 0,
+    "failed": true,
+    "status": "Collision",
+    "clearance": 0,
+    "stopped": false
+  },
+  {
+    "sky": "fog",
+    "sight": 15,
+    "target": 22,
+    "guard": true,
+    "peak": 11.441,
+    "arrival": 11.517,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.993,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 15,
+    "target": 30,
+    "guard": false,
+    "peak": 21.637,
+    "arrival": 9.6,
+    "emergencyFrames": 0,
+    "failed": true,
+    "status": "Collision",
+    "clearance": 0,
+    "stopped": false
+  },
+  {
+    "sky": "fog",
+    "sight": 15,
+    "target": 30,
+    "guard": true,
+    "peak": 11.441,
+    "arrival": 11.5,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.984,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 25,
+    "target": 16,
+    "guard": false,
+    "peak": 15.551,
+    "arrival": 10.367,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.994,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 25,
+    "target": 16,
+    "guard": true,
+    "peak": 15.551,
+    "arrival": 10.367,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.994,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 25,
+    "target": 22,
+    "guard": false,
+    "peak": 18.699,
+    "arrival": 9.833,
+    "emergencyFrames": 0,
+    "failed": true,
+    "status": "Collision",
+    "clearance": 0,
+    "stopped": false
+  },
+  {
+    "sky": "fog",
+    "sight": 25,
+    "target": 22,
+    "guard": true,
+    "peak": 15.808,
+    "arrival": 10.067,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.986,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 25,
+    "target": 30,
+    "guard": false,
+    "peak": 20.797,
+    "arrival": 9.6,
+    "emergencyFrames": 0,
+    "failed": true,
+    "status": "Collision",
+    "clearance": 0,
+    "stopped": false
+  },
+  {
+    "sky": "fog",
+    "sight": 25,
+    "target": 30,
+    "guard": true,
+    "peak": 15.808,
+    "arrival": 10.017,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.988,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 40,
+    "target": 16,
+    "guard": false,
+    "peak": 15.292,
+    "arrival": 10.583,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 40,
+    "target": 16,
+    "guard": true,
+    "peak": 15.292,
+    "arrival": 10.583,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 40,
+    "target": 22,
+    "guard": false,
+    "peak": 17.738,
+    "arrival": 10.017,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.998,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 40,
+    "target": 22,
+    "guard": true,
+    "peak": 17.738,
+    "arrival": 10.017,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.998,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 40,
+    "target": 30,
+    "guard": false,
+    "peak": 19.359,
+    "arrival": 9.75,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 40,
+    "target": 30,
+    "guard": true,
+    "peak": 19.359,
+    "arrival": 9.75,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 60,
+    "target": 16,
+    "guard": false,
+    "peak": 14.68,
+    "arrival": 10.9,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 3,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 60,
+    "target": 16,
+    "guard": true,
+    "peak": 14.68,
+    "arrival": 10.9,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 3,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 60,
+    "target": 22,
+    "guard": false,
+    "peak": 16.428,
+    "arrival": 10.417,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 3,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 60,
+    "target": 22,
+    "guard": true,
+    "peak": 16.428,
+    "arrival": 10.417,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 3,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 60,
+    "target": 30,
+    "guard": false,
+    "peak": 17.366,
+    "arrival": 10.233,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  },
+  {
+    "sky": "fog",
+    "sight": 60,
+    "target": 30,
+    "guard": true,
+    "peak": 17.366,
+    "arrival": 10.233,
+    "emergencyFrames": 0,
+    "failed": false,
+    "status": "Following",
+    "clearance": 2.996,
+    "stopped": true
+  }
+]
+;const laneData={
+  "summary": {
+    "edge": {
+      "points": 24,
+      "mae": 8.25
+    },
+    "paint": {
+      "points": 24,
+      "mae": 7.67
+    }
+  },
+  "frames": {
+    "solidWhiteCurve": {
+      "mark": [
+        410,
+        586,
+        260,
+        784
+      ],
+      "edge": [
+        415,
+        570,
+        262,
+        778
+      ],
+      "paint": [
+        413,
+        567,
+        264,
+        783
+      ]
+    },
+    "solidWhiteRight": {
+      "mark": [
+        408,
+        575,
+        235,
+        752
+      ],
+      "edge": [
+        402,
+        560,
+        232,
+        745
+      ],
+      "paint": [
+        405,
+        565,
+        235,
+        750
+      ]
+    },
+    "solidYellowCurve": {
+      "mark": [
+        420,
+        553,
+        245,
+        740
+      ],
+      "edge": [
+        412,
+        558,
+        241,
+        765
+      ],
+      "paint": [
+        416,
+        557,
+        245,
+        756
+      ]
+    },
+    "solidYellowCurve2": {
+      "mark": [
+        420,
+        566,
+        245,
+        770
+      ],
+      "edge": [
+        410,
+        563,
+        248,
+        764
+      ],
+      "paint": [
+        406,
+        562,
+        248,
+        764
+      ]
+    },
+    "solidYellowLeft": {
+      "mark": [
+        403,
+        570,
+        228,
+        760
+      ],
+      "edge": [
+        402,
+        568,
+        232,
+        749
+      ],
+      "paint": [
+        395,
+        573,
+        233,
+        754
+      ]
+    },
+    "whiteCarLaneSwitch": {
+      "mark": [
+        424,
+        588,
+        267,
+        790
+      ],
+      "edge": [
+        418,
+        565,
+        259,
+        771
+      ],
+      "paint": [
+        422,
+        547,
+        262,
+        769
+      ]
+    }
+  }
+}
+;
+"use strict";
+// Grayscale pinhole camera on a flat road. Pixel axes are aligned with the
+// longitudinal map frame (ideal yaw stabilization). One pixel = one byte.
+const paintModel=typeof module!=='undefined'?require('./paint.json'):trainedWeights
+class LaneCamera {
+  constructor(){
+    this.w=240; this.h=84; this.f=115; this.height=1.5
+    this.pixels=new Uint8Array(this.w*this.h)
+    this.samples=[]
+  }
+  capture(d){
+    const {w,h,f,height,pixels}=this
+    this.learned=d.mode==="learned"
+    pixels.fill(34)
+    const contrast=d.weather==='fog'?.65:d.weather==='rain'?.82:1
+    for(let y=3;y<h;y++){
+      const z=f*height/y
+      const center=w/2+(d.road(d.s+z)-d.x)*f/z
+      const radius=Math.max(.6,.075*f/z)
+      for(const offset of [-1.95,1.95,5.85]){
+        const u=center+offset*f/z
+        const end=Math.min(w-1,Math.floor(u+radius))
+        for(let x=Math.max(0,Math.ceil(u-radius));x<=end;x++){
+          if(d.random()>=d.noise)pixels[y*w+x]=34+Math.floor(210*contrast)
+        }
+      }
+    }
+  }
+  // No access to the road model here. Threshold bright runs and reject
+  // incomplete triplets using the calibrated 3.9 m marking separation.
+  detect(look){
+    const {w,h,f,height,pixels}=this
+    this.samples=[]
+    const isPaint=(i)=>{
+      if(!this.learned)return pixels[i]>=140
+      const ref=Math.min(pixels[i-12]??34,pixels[i+12]??34)
+      return pixels[i]*paintModel.weights[0]+(pixels[i]-ref)*paintModel.weights[1]+paintModel.bias>=0
+    }
+    for(let y=4;y<h;y++){
+      const z=f*height/y
+      if(Math.abs(z-look)>Math.max(2,look*.36))continue
+      const runs=[]
+      for(let x=0;x<w;x++){
+        if(!isPaint(y*w+x))continue
+        const first=x
+        while(x+1<w&&isPaint(y*w+x+1))x++
+        const last=runs[runs.length-1]
+        if(last&&first-last.end<=Math.max(2,.18*f/z))last.end=x
+        else runs.push({first,end:x})
+      }
+      if(runs.length!==3)continue
+      const [a,b,c]=runs.map(r=>((r.first+r.end)/2-w/2)*z/f)
+      if(Math.abs(b-a-3.9)>.32||Math.abs(c-b-3.9)>.32)continue
+      this.samples.push({z,y,x:(a+b+c)/3-1.95})
+    }
+    if(this.samples.length<2)return null
+    const points=this.samples.sort((a,b)=>Math.abs(a.z-look)-Math.abs(b.z-look)).slice(0,6)
+    const mean=k=>points.reduce((s,p)=>s+p[k],0)/points.length
+    const z=mean('z'),x=mean('x')
+    const variance=points.reduce((s,p)=>s+(p.z-z)**2,0)
+    const slope=points.reduce((s,p)=>s+(p.z-z)*(p.x-x),0)/Math.max(.0001,variance)
+    return x+slope*(look-z)
+  }
+}
+if(typeof module!=='undefined')module.exports=LaneCamera;
+
+;
+"use strict";
+const Sensor = typeof module!=="undefined"?require("./camera.js"):LaneCamera;
+// Metres, seconds, radians. The world uses longitudinal distance s and lateral x.
+class Drive {
+  constructor(seed = 47) {
+    this.seed = seed;this.keys={}
+    this.camera = new Sensor();
+    this.mode="camera";
+    this.weather="clear";
+    this.scenario="cruise";
+    this.reference=0;
+    this.acceleration=0;
+    this.passing=false;
+    this.phase="Keep lane";
+    this.peak=0;
+    this.minClearance=Infinity;
+    this.s = 0;
+    this.x = 0;
+    this.speed = 0;
+    this.heading = 0;
+    this.time = 0;
+    this.target = 22;
+    this.sight = Infinity;
+    this.guard = false;
+    this.emergency = false;
+    this.grip = 1;
+    this.noise = 0.03;
+    this.active = true;
+    this.obstacles = [
+      { s: 115, v: 9 },
+      { s: 350, v: 5 },
+      { s: 640, v: 11 },
+    ];
+    this.trace = [];
+    this.status = "Cruise";
+    this.collided = false;
+    this.error = 0;
+    this.gap = Infinity;
+  }
+  road(s) {
+    return 3 * Math.sin(s / 48) + 1.8 * Math.sin(s / 22);
+  }
+  random() {
+    this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0;
+    return this.seed / 4294967296;
+  }
+  // Sample a binary scanline across both painted lane boundaries.
+  scan(ahead) {
+    const center = this.road(this.s + ahead) - this.x;
+    let sum = 0,
+      hits = 0;
+    for (let i = -240; i <= 240; i++) {
+      const x = i / 20;
+      if (
+        Math.abs(Math.abs(x - center) - 1.95) < 0.08 &&
+        this.random() >= this.noise
+      ) {
+        sum += x;
+        hits++;
+      }
+    }
+    return hits ? sum / hits : null;
+  }
+  plan(){
+    // Only the scripted parked-car scenario authorizes passing.
+    // The adjacent lane must be empty throughout this maneuver.
+    this.reference=0
+    this.phase="Keep lane"
+    if(this.scenario!=="pass"||this.obstacles.some(o=>o.lane===1))return
+    const distance=this.s-this.obstacles[0].s
+    const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+    this.reference=3.9*(smooth((distance+115)/75)-smooth((distance-22)/80))
+    if(distance>-115&&distance<102)this.phase=distance<-40?"Move right":distance<22?"Pass":"Return left"
+    this.passing=distance>=-115&&distance<=22
+  }
+  get stoppingDistance() {
+    return this.speed ** 2 / (14 * this.grip);
+  }
+  get speedLimit() {
+    return Math.sqrt(14 * this.grip * Math.max(0,this.sight - 4));
+  }
+  step(dt = 1 / 60) {
+    if (this.collided) return;
+    const look = 5 + this.speed * 0.52;
+    if(this.scenario==="brake"&&this.time>=8-1e-8)this.obstacles[0].v=0
+    this.plan()
+    if(this.scenario==='crossing'){
+      this.red=this.time<16
+      this.walker=Math.max(-3,Math.min(7,(this.time-7)*1.25-3))
+      this.obstacles[0].signal=true
+      this.phase=this.red?'Red · stop':'Green'
+    }
+    const fault=this.scenario==="blackout"&&this.time>=7-1e-8&&this.time<11-1e-8
+    let offset
+    if(this.mode!=="scan"){
+      this.camera.capture(this)
+      if(fault)this.camera.pixels.fill(34)
+      offset=this.camera.detect(look)
+    }else offset=fault?null:this.scan(look)
+    if(offset!==null)offset+=this.reference
+    const desired = offset === null ? this.heading : Math.atan2(offset, look);
+    let yaw = Math.max(-0.5, Math.min(0.5, 2.8 * (desired - this.heading)));
+    let accel = 2.4 * (1 - (this.speed / this.target) ** 4);
+    this.emergency = false;
+    if (this.guard) accel = Math.min(accel, (this.speedLimit - this.speed) / dt);
+    this.status = "Cruise";
+    this.gap = Infinity;
+    for (const o of this.obstacles) {
+      if(o.signal&&!this.red)continue
+      if(o.lane===1 || (this.passing&&o===this.obstacles[0]))continue
+      const gap = o.s - this.s - 4.6;
+      if (gap < -4.6 || (!o.signal && gap > this.sight)) continue;
+      // Equal braking capacity for both vehicles, plus a two-metre buffer.
+      const envelope = this.stoppingDistance - o.v ** 2 / (14 * this.grip) + 2;
+      if (this.active && this.guard && this.speed > o.v && gap <= envelope) {
+        this.emergency = true;
+        accel = -7 * this.grip;
+      }
+      this.gap = Math.min(this.gap, gap);
+      const safe =
+        3 +
+        Math.max(
+          0,
+          this.speed * 1.4 +
+            (this.speed * (this.speed - o.v)) /
+              (2 * Math.sqrt(2.4 * 4 * this.grip)),
+        );
+      accel = Math.min(
+        accel,
+        2.4 *
+          (1 -
+            (this.speed / this.target) ** 4 -
+            (safe / Math.max(0.1, gap)) ** 2),
+      );
+      if (gap < safe * 1.3) this.status = "Following";
+    }
+    if (offset === null) {
+      accel = Math.min(accel,-5);
+      this.status = "Lane lost";
+    }
+    if (accel < -3 && offset !== null) this.status = "Braking";
+    if (this.emergency) this.status = "Emergency brake";
+    if (!this.active) {
+      const k=this.keys
+      yaw=((k.right?1:0)-(k.left?1:0))*Math.min(.58,this.speed*.07)
+      accel=k.down?-7:k.up?3:-.25
+      this.status="Manual" 
+    }
+    this.acceleration=Math.max(-7*this.grip,accel)
+    this.speed = Math.max(0, this.speed + dt * this.acceleration);
+    this.heading += yaw * dt;
+    this.s += this.speed * Math.cos(this.heading) * dt;
+    this.x += this.speed * Math.sin(this.heading) * dt;
+    const lateral=this.x-this.road(this.s)
+    this.error=lateral-this.reference
+    this.peak=Math.max(this.peak,lateral)
+    this.time += dt;
+    for (const o of this.obstacles) {
+      if(o.signal){
+        if(this.red&&this.s>105.7){this.status='Red light violation';this.collided=true}
+        continue
+      }
+      o.s += o.v * dt;
+      const dx=Math.abs(this.x-this.road(o.s)-(o.lane||0)*3.9)-1.8
+      const dz=Math.abs(o.s-this.s)-4.6
+      this.minClearance=Math.min(this.minClearance,Math.hypot(Math.max(0,dx),Math.max(0,dz)))
+      if(dx<0&&dz<0){
+        this.collided = true;
+        this.status = "Collision";
+      }
+    }
+    if (!this.collided && (lateral < -1.95 || lateral > (this.scenario==="pass"?5.85:1.95))) {
+      this.collided = true;
+      this.status = "Lane departure";
+    }
+    this.trace.push([
+      this.time,
+      this.s,
+      this.speed,
+      this.error,
+      this.gap,
+      this.status,this.reference,this.acceleration,this.phase,
+    ]);
+    if (this.trace.length > 18000) this.trace.splice(0, 60);
+  }
+}
+if (typeof module !== "undefined") module.exports = Drive;
+
+;
+"use strict";
+const scenarios={
+  crossing:{title:'Signalized crossing',cars:[[108,0,0],[450,11,0]]},
+  cruise:{title:'Following traffic',cars:[[115,9,0],[350,5,0],[640,11,0]]},
+  pass:{title:'Parked car · pass',cars:[[155,0,0],[470,10,0]]},
+  blocked:{title:'Both lanes blocked',cars:[[130,0,0],[130,0,1]]},
+  brake:{title:'Lead vehicle brakes',cars:[[90,12,0]]},
+  blackout:{title:'Camera outage',cars:[[180,9,0]]}
+}
+const weather={
+ clear:{grip:1,noise:.03},rain:{grip:.65,noise:.24},fog:{grip:.85,noise:.37}
+}
+function configure(d,scenario,sky,mode='camera'){
+  d.scenario=scenario; d.weather=sky; d.mode=mode
+  Object.assign(d,weather[sky])
+  d.obstacles=scenarios[scenario].cars.map(([s,v,lane])=>({s,v,lane}))
+  return d
+}
+if(typeof module!=='undefined')module.exports={configure,scenarios,weather};
+
+;
+"use strict";
+// Software perspective renderer. All road and vehicle vertices are in metres.
+function scene(d,paint,hood=false){
+  const wet=d.weather==='rain',fog=d.weather==='fog'
+  const H=hood?1.45:3.4,back=hood?-1:10.5,F=685,horizon=hood?217:156
+  const yaw=d.heading*(hood?1:.57)
+  const origin=d.s-back,eye=d.x-back*Math.sin(yaw)
+  const sky=fog?'#d7dfdf':wet?'#93a7ba':'#a2d5ee'
+  const P=(x,y,s)=>{
+    const dx=x-eye,dz=s-origin,z=Math.max(.5,dz*Math.cos(yaw)+dx*Math.sin(yaw))
+    return [480+F*(dx*Math.cos(yaw)-dz*Math.sin(yaw))/z,horizon+F*(H-y)/z]
+  }
+  const poly=(color,...p)=>paint(color,p)
+  const box=(color,x,y,w,h)=>poly(color,[x,y],[x+w,y],[x+w,y+h],[x,y+h])
+  const blend=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')
+  for(let i=0;i<38;i++)box(blend(wet?'#526782':'#5cadd9',sky,i/37),0,horizon*i/38,960,horizon/38+1)
+  if(!wet&&!fog){
+    poly('#fff4cf',...Array.from({length:32},(_,i)=>[745+33*Math.cos(i*Math.PI/16),72+33*Math.sin(i*Math.PI/16)]))
+  }
+  for(let layer=0;layer<3;layer++){
+    const points=[[-10,horizon+4]]
+    for(let i=-2;i<=66;i++){
+      const x=i*16,u=x+F*yaw+d.s*.03+layer*389
+      points.push([x,horizon-56+layer*20+Math.sin(u/79)*19+Math.sin(u/32)*10+Math.cos(u/11)*4])
+    }
+    poly(fog?'#bdced0':['#87a8b8','#658b98','#476e70'][layer],...points,[1000,horizon+4])
+  }
+  box(wet?'#526959':'#819867',0,horizon,960,540-horizon)
+  function strip(z,end,left,right,color,y=0){
+    const at=(s,x)=>P(d.road(s)+x,y,s)
+    poly(color,at(z,left),at(z,right),at(end,right),at(end,left))
+  }
+  const end=Math.floor(origin+195)
+  for(let z=end;z>=Math.floor(origin+1);z-=2){
+    const road=wet?'#354656':'#454e58'
+    strip(z,z+2.18,-3.3,-2.75,'#aaa99b');strip(z,z+2.18,6.65,7.2,'#aaa99b')
+    strip(z,z+2.22,-2.85,6.75,road)
+    for(const x of [-1.95,5.85])strip(z,z+2.32,x-.075,x+.075,'#f9f5dc')
+    if(z%8<4)strip(z,z+2,1.88,2.02,'#eaf2f8')
+    if(wet)for(const x of [-.72,.72,3.2,4.6])strip(z,z+2,x-.09,x+.09,'#465661')
+    if(d.active&&z>d.s+2&&z<d.s+36){
+      const offset=d.reference
+      strip(z,z+2.32,offset-.035,offset+.035,'#52e9da',.03)
+    }
+  }
+  if(d.scenario==='crossing'&&origin<113){
+    const x=d.road(112)
+    poly('#4a535b',P(-60,0,109),P(60,0,109),P(60,0,117),P(-60,0,117))
+    for(let i=-2;i<6;i++)strip(110,113,i,i+.56,'#f3f1df',.02)
+    strip(105,105.4,-1.95,5.85,'#ffffff')
+    const panel=(u,w,low,high,col,z=108)=>poly(col,P(x+u,low,z),P(x+u+w,low,z),P(x+u+w,high,z),P(x+u,high,z))
+    panel(-2.8,.14,0,4,'#28333f')
+    panel(-3.2,.94,2.3,4.3,'#122236')
+    panel(-3,.54,3.52,4.05,d.red?'#ff432c':'#532e31')
+    panel(-3,.54,2.55,3.08,d.red?'#194638':'#54ff83')
+    if(d.walker!==undefined){
+      const u=d.walker
+      panel(u-.14,.28,1.46,1.79,'#ae7754',112)
+      panel(u-.25,.5,.65,1.47,'#ffd253',112)
+      for(const side of [-1,1])panel(u+side*.13-.06,.13,0,.66,'#243457',112)
+    }
+  }
+  function car(x,s,angle,own,stopped){
+    const local=(w,y,l)=>P(x+w*Math.cos(angle)+l*Math.sin(angle),y,s+l*Math.cos(angle)-w*Math.sin(angle))
+    const face=(color,...v)=>poly(color,...v.map(p=>local(...p)))
+    const rect=(color,w1,w2,y1,y2,z)=>face(color,[w1,y1,z],[w2,y1,z],[w2,y2,z],[w1,y2,z])
+    const base=own?'#28b8ab':stopped?'#ea714a':'#efad4a'
+    const shade=own?'#147678':'#a55734',glass='#182d40'
+    face('#29323a',[-1.07,.02,-2.44],[1.08,.02,-2.44],[1.08,.02,2.4],[-1.07,.02,2.4])
+    for(const side of [-1,1]){
+      for(const wheel of [-1.5,1.5]){
+        const a=.94*side,b=.63*side
+        face('#14212c',[a,.05,wheel-.34],[a,.05,wheel+.34],[a,.55,wheel+.34],[a,.55,wheel-.34])
+        rect('#12202a',a,b,.05,.52,wheel-.34)
+      }
+      const a=.9*side,b=.69*side
+      face(shade,[a,.29,-2.3],[a,.29,2.3],[a,.85,2.3],[a,.94,-2.3])
+      face(glass,[a,.92,-1.96],[b,1.49,-.99],[b,1.49,.78],[a,.94,1.58])
+      face(base,[a,.88,-.1],[1.12*side,.94,-.15],[1.12*side,1.05,.12],[a,1.06,.16])
+    }
+    face(base,[-.9,.94,1.45],[.9,.94,1.45],[.9,.85,2.3],[-.9,.85,2.3])
+    face('#577785',[-.69,1.49,.78],[.69,1.49,.78],[.9,.94,1.58],[-.9,.94,1.58])
+    face(base,[-.69,1.49,-.99],[.69,1.49,-.99],[.69,1.49,.78],[-.69,1.49,.78])
+    face(glass,[-.81,.95,-2.03],[.81,.95,-2.03],[.69,1.49,-.99],[-.69,1.49,-.99])
+    face('#345362',[-.72,1,-1.91],[.72,1,-1.91],[.62,1.4,-1.17])
+    face(base,[-.9,.94,-2.3],[.9,.94,-2.3],[.82,.99,-1.95],[-.82,.99,-1.95])
+    rect(base,-.9,.9,.23,.95,-2.3)
+    rect('#142531',-.89,.89,.21,.42,-2.32)
+    rect('#263242',-.89,.89,.69,.87,-2.32)
+    rect('#de4855',-.83,.83,.752,.79,-2.34)
+    for(const side of [-1,1])rect(stopped?'#fff4c4':'#ff4854',side*.54,side*.86,.7,.86,-2.35)
+    rect('#eff1de',-.26,.26,.46,.61,-2.34)
+    rect('#28404e',-.17,.17,.51,.55,-2.35)
+  }
+  const objects=[]
+  for(let s=end-end%5;s>origin+2;s-=5){
+    for(let side of [-1,1]){
+      const x=d.road(s)+(side<0?-3.45:7.35)
+      const at=(u,y,z=s)=>P(x+side*u,y,z)
+      objects.push([s,()=>{
+        poly('#dfe5dc',at(-.07,0),at(.07,0),at(.07,.94),at(-.07,.94))
+        poly('#354355',at(-.075,.54),at(.075,.54),at(.075,.8),at(-.075,.8))
+        if((s/5+side)%3===0)return
+        const h=5+2*Math.sin(s*side),a=3.5+Math.sin(s*.37)
+        poly('#594938',at(a-.18,0),at(a+.18,0),at(a+.18,h*.55),at(a-.18,h*.55))
+        for(let j=0;j<3;j++){
+          const base=h*(.17+j*.19),w=h*(.32-j*.045)
+          poly(['#214d45','#286056','#387361'][j],at(a-w,base),at(a+w,base),at(a,base+h*.5))
+          poly('#1f4846',at(a-w,base),at(a,base),at(a,base+h*.5))
+        }
+      }])
+    }
+  }
+  for(const o of d.obstacles)if(!o.signal&&o.s>origin+2.7&&o.s<end)
+    objects.push([o.s,()=>car(d.road(o.s)+3.9*(o.lane||0),o.s,Math.atan(d.road(o.s+1)-d.road(o.s)),false,!o.v)])
+  objects.sort((a,b)=>b[0]-a[0]).forEach(([,draw])=>draw())
+  if(fog||wet)for(let i=0;i<46;i++){
+    const y=i*12,alpha=(fog?.91:.32)*Math.exp(-Math.abs(y-horizon)/105)
+    box('rgba(213,225,231,'+alpha+')',0,y,960,12)
+  }
+  if(!hood)car(d.x,d.s,d.heading,true,d.acceleration< -2)
+  if(wet)for(let i=1;i<=130;i++){
+    const x=(i*277+d.time*109)%960,y=(i*173+d.time*650)%540
+    poly('rgba(215,237,255,0.45)',[x,y],[x+1,y],[x-3,y+14],[x-4,y+14])
+  }
+}
+if(typeof module!=='undefined')module.exports=scene;
+
+;
+const $=id=>document.getElementById(id)
+const ctx=$('road').getContext('2d'),sensor=$('sensor').getContext('2d'),chart=$('chart').getContext('2d')
+let d,paused=false,hood=false,previous=performance.now(),debt=0
+for(const [key,item] of Object.entries(scenarios))$('scenario').add(new Option(item.title,key))
+$('scenario').value='pass'
+const metrics=['Distance','Tracking error','Lead gap','Time'].map(name=>{
+  const div=document.createElement('div');div.className='stat'
+  const title=document.createElement('small');title.textContent=name
+  const value=document.createElement('strong')
+  div.append(title,value);$('stats').append(div);return value
+})
+function controls(){
+  d.target=+$('target').value;d.grip=$('grip').value/100;d.noise=$('noise').value/100
+  d.active=$('auto').checked
+  d.guard=!!$('guard').checked
+  d.sight=Number($('sight').value)||Infinity
+  $('speedOut').textContent=(d.target*3.6).toFixed(1)+' km/h'
+  $('gripOut').textContent=$('grip').value+'%'
+  $('noiseOut').textContent=$('noise').value+'%'
+}
+function reset(preset){
+  d=configure(new Drive(),$('scenario').value,$('weather').value,$('mode').value)
+  if(preset){$('grip').value=Math.round(d.grip*100);$('noise').value=Math.round(d.noise*100)}
+  controls();paused=false;debt=0;$('pause').textContent='Pause'
+  $('brake').disabled=!d.obstacles[0].v
+  $('caption').textContent=d.mode!=='scan'?'White pixels are synthetic lane paint. Teal dots mark accepted centers.':'The original detector uses one binary scanline. Switch to Pixel camera for a live image.'
+}
+for(const key of ['target','noise','grip','auto','guard','sight'])$(key).oninput=controls
+for(const key of ['weather','scenario','mode'])$(key).onchange=()=>reset(key==='weather')
+$('reset').onclick=()=>reset(false)
+$('pause').onclick=()=>{
+  if(d.collided)return reset(false)
+  paused=!paused;$('pause').textContent=paused?'Resume':'Pause'
+}
+$('brake').onclick=()=>{d.obstacles[0].v=0;$('brake').disabled=true}
+$('view').onclick=()=>{hood=!hood;$('view').textContent=hood?'Chase view':'Driver view'}
+$('demo').onclick=()=>{
+  for(const [id,value] of Object.entries({weather:'rain',scenario:'blocked',mode:'camera',sight:'25',target:'22'}))$(id).value=value
+  $('auto').checked=$('guard').checked=true
+  reset(true)
+}
+function download(name,text,type){
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([text],{type}));link.download=name;link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1200)
+}
+$('csv').onclick=()=>download('drive.csv','seconds,distance_m,speed_mps,error_m,gap_m,state,reference_m,acceleration_mps2,phase\n'+d.trace.map(r=>r.map(v=>v===Infinity?'':v).join(',')).join('\n'),'text/csv')
+$('json').onclick=()=>download('trials.json',JSON.stringify(trials,null,2),'application/json')
+for(const mode of ['scan','camera','learned'])for(const sky of Object.keys(weather)){
+  const rows=trials.filter(r=>r.sky===sky&&r.mode===mode),tr=$('summary').insertRow()
+  const total=k=>rows.reduce((a,r)=>a+Number(r[k]),0)
+  for(const val of [mode,sky,rows.length,(total('rmse')/rows.length).toFixed(3)+' m',(100*total('lost')/total('steps')).toFixed(2)+'%',total('failed')])tr.insertCell().textContent=val
+}
+function show(bench){
+  $('sim').hidden=bench;$('bench').hidden=!bench
+  $('results').classList.toggle('on',bench);$('lab').classList.toggle('on',!bench)
+}
+$('results').onclick=()=>show(true);$('lab').onclick=()=>show(false)
+function paint(color,points){
+  ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(...points[0])
+  for(let i=1;i<points.length;i++)ctx.lineTo(...points[i])
+  ctx.closePath();ctx.fill()
+}
+const image=sensor.createImageData(240,84)
+function display(){
+  scene(d,paint,hood)
+  const limited=d.active && d.guard && isFinite(d.sight)
+  $('distanceInfo').textContent='Stopping distance '+d.stoppingDistance.toFixed(1)+' m'+(limited?' / cap '+(d.speedLimit*3.6).toFixed(1)+' km/h':'')
+  $('stopBar').max=isFinite(d.sight)?d.sight:100
+  $('stopBar').value=d.stoppingDistance
+  $('stopBar').title='Stopping distance relative to '+$('stopBar').max+' m'
+  $('state').textContent=d.status
+  $('phase').textContent=d.active?d.phase:'Arrow keys'
+  $('velocity').textContent=(3.6*d.speed).toFixed(1)
+  const values=[d.s.toFixed(0)+' m',d.error.toFixed(2)+' m',Number.isFinite(d.gap)?d.gap.toFixed(1)+' m':'—',d.time.toFixed(1)+' s']
+  metrics.forEach((el,i)=>el.textContent=values[i])
+  $('alert').textContent=d.collided?'Trial ended · '+d.status:d.status==='Lane lost'?'Lane estimate unavailable · braking':!d.active?'Manual driving · hold arrows to steer, accelerate or brake':''
+  if(d.collided)$('pause').textContent='Run again'
+  const cam=d.camera
+  $('detected').textContent=d.mode!=='scan'?cam.samples.length+' rows':'Off'
+  for(let i=0;i<cam.pixels.length;i++){
+    image.data[i*4]=image.data[i*4+1]=image.data[i*4+2]=cam.pixels[i]
+    image.data[i*4+3]=255
+  }
+  sensor.putImageData(image,0,0);sensor.fillStyle='#74ebd0'
+  for(const p of cam.samples)sensor.fillRect(119+p.x*cam.f/p.z,p.y,3,1)
+  chart.clearRect(0,0,840,100)
+  chart.fillStyle='#40525b';chart.fillRect(0,50,840,1)
+  chart.strokeStyle='#74ebd0';chart.lineWidth=2;chart.beginPath()
+  for(let i=Math.max(0,d.trace.length-720);i<d.trace.length;i++)chart.lineTo(840-(d.trace.length-1-i)*840/720,50-d.trace[i][3]*25)
+  chart.stroke()
+}
+function frame(now){
+  if(!paused&&!$('sim').hidden&&!d.collided){
+    debt+=Math.min(.15,(now-previous)/1000)
+    while(debt>=1/60){d.step();debt-=1/60}
+  }
+  previous=now
+  if(!$('sim').hidden)display()
+  requestAnimationFrame(frame)
+}
+reset(true);requestAnimationFrame(frame)
+for(const key of ['left','up','down','right']){
+  $(key).onpointerdown=e=>{
+    e.target.setPointerCapture(e.pointerId)
+    $('auto').checked=false;d.active=false;d.keys[key]=true
+  }
+  $(key).onlostpointercapture=()=>d.keys[key]=false
+}
+function steer(e){
+  if(!d.active&&e.key.startsWith('Arrow')){
+    e.preventDefault()
+    d.keys[e.key.slice(5).toLowerCase()]=e.type==='keydown'
+  }
+}
+document.onkeydown=steer
+document.onkeyup=steer
+document.onvisibilitychange=()=>d.keys={}
+for(const sight of [15,25,40,60]){
+  const row=$('pairs').insertRow()
+  row.insertCell().textContent=sight+' m'
+  for(const sky of ['clear','rain','fog']){
+    const runs=visibilityRuns.filter(r=>r.sky===sky && r.sight===sight && r.failed)
+    const cell=row.insertCell()
+    cell.textContent=runs.filter(r=>!r.guard).length+' / '+runs.filter(r=>r.guard).length
+    if(cell.style)cell.style.backgroundColor=runs.length?'#65462e':'#193e39'
+  }
+}
+$('trade').textContent=[false,true].map(flag=>{
+  const group=visibilityRuns.filter(r=>r.guard===flag)
+  const seconds=group.reduce((sum,r)=>sum+r.arrival,0)/group.length
+  return (flag?'Limited':'Standard')+' '+group.filter(r=>r.failed).length+'/'+group.length+' failures, '+seconds.toFixed(2)+' s to 100 m on average.'
+}).join(' ')
+const names=Object.keys(laneData.frames)
+for(const key of names)$('frame').add(new Option(key.replace(/([A-Z])/g,' $1'),key))
+$('frame').onchange=()=>{
+  const frame=laneData.frames[$('frame').value||names[0]]
+  const drawing=[]
+  for(const [key,color] of Object.entries({mark:'#fff',edge:'#fbb970',paint:'#74ebd0'})){
+    const xs=frame[key]
+    for(const i of [0,1]){
+      if(xs[i]==null||xs[i+2]==null)continue
+      const path='M'+xs[i]+' 50 L'+xs[i+2]+' 200'
+      drawing.push('<path d="'+path+'" stroke="'+color+'" stroke-width="5"/>')
+      for(const j of [i,i+2])drawing.push('<circle cx="'+xs[j]+'" cy="'+(j<2?50:200)+'" r="'+({mark:19,edge:11,paint:5}[key])+'" fill="none" stroke="'+color+'" stroke-width="5"/>')
+    }
+  }
+  $('points').innerHTML=drawing.join('')
+}
+$('frame').onchange()
+$('errors').textContent='Mean absolute error across all frames in pixels. Edges '+laneData.summary.edge.mae+', paint '+laneData.summary.paint.mae+'.'
+
+</script></body></html>

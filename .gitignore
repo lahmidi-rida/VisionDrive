@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+*.o
+*.bin
+*.abi
+data/
+book
+*.exe
+.env
+node_modules/

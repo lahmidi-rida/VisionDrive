@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VisionDrive · Driving lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d151b;color:#ecf3f5;font:14px/1.5 system-ui,sans-serif;color-scheme:dark}
+main{width:min(1300px,94%);margin:auto;padding-bottom:24px}
+header,.row,nav,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{min-height:78px;border-bottom:1px solid #324048;margin-bottom:22px;padding:12px 0}
+.brand{font-size:23px;font-weight:750;letter-spacing:-1px}.brand span,#state,#speed b{color:#74ebd0}
+nav,.actions{justify-content:flex-start}
+button,select{font:inherit;color:inherit;background:#1f303a;border:1px solid #384d58;border-radius:9px;padding:9px 14px;cursor:pointer}
+button:hover,button.on{border-color:#74ebd0;color:#74ebd0}
+button.primary{background:#74ebd0;border-color:#74ebd0;color:#102222;font-weight:650}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px}
+section,.stat{background:#142129;border:1px solid #2a3b44;border-radius:16px;padding:18px;min-width:0}
+.viewer{position:relative;overflow:hidden;border-radius:16px;background:#19262e}
+#road{width:100%;display:block;aspect-ratio:16/9}
+.hud{position:absolute;top:14px;left:14px;background:#091822d9;border-radius:10px;padding:9px 14px;font:13px monospace}
+#speed{position:absolute;bottom:14px;left:14px;font-size:13px;background:#0d1824d9;padding:6px 14px;border-radius:10px}
+#speed b{font-size:27px;font-weight:650}
+#view{position:absolute;top:14px;right:14px;background:#091822dc}
+.actions{margin:14px 0}.actions button{flex:auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat{padding:13px}.stat strong{display:block;font-size:21px;font-weight:600}
+label,small,footer,p,th{color:#a9bec8;font-size:13px}
+h1,h2{margin:0 0 12px;letter-spacing:-.5px}h1{font-size:23px}h2{font-size:17px}
+label{display:block;margin:12px 0 5px}
+select,input[type=range]{width:100%;accent-color:#74ebd0}
+input{accent-color:#74ebd0}
+output{color:#e7f9ff;font-family:monospace}
+#sensor{width:100%;image-rendering:pixelated;display:block;margin:10px 0;border-radius:8px;background:#222}
+#chart{display:block;width:100%;height:100px}
+hr{border:0;border-top:1px solid #324048;margin:18px 0}
+table{border-collapse:collapse;white-space:nowrap;width:100%;text-align:left;font-variant-numeric:tabular-nums}
+td,th{padding:13px 10px;border-bottom:1px solid #31424b}
+.scroll{overflow:auto}footer{margin-top:17px}
+#alert{color:#ffb286}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hud,#view,#speed{font-size:11px;padding:5px 8px;top:7px}.hud,#speed{left:7px}#speed{top:auto;bottom:7px}#speed b{font-size:18px}#view{right:7px}#sensor{max-width:420px}button{padding:8px 10px}.actions button{font-size:12px}}
+#studyGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:22px;margin:20px 0}
+#studyGrid article{background:#0d181f;border:1px solid #324048;border-radius:14px;padding:18px}
+#stopBar{width:100%;accent-color:#74ebd0}
+#points{width:100%;display:block;background:#1c2b36;margin:14px 0;border-radius:10px}
+#matrix td{text-align:center;font-weight:700}
+#matrix{width:100%;min-width:0}
+#matrix td,#matrix th{padding:8px 4px;font-size:13px}
+</style></head><body><main>
+<header><div class="brand"><span>◩</span> VisionDrive</div><nav><button id="lab" class="on">Simulator</button><button id="results">Benchmarks</button></nav></header>
+<div id="sim"><div class="grid"><div>
+<div class="viewer"><canvas id="road" width="960" height="540" aria-label="Driving scene"></canvas><div class="hud"><b id="state">Cruise</b> · <span id="phase"></span></div><button id="view">Driver view</button><div id="speed"><b id="velocity">0</b> km/h</div></div>
+<div class="actions"><button class="primary" id="pause">Pause</button><button id="reset">Restart</button><button id="brake">Stop lead car</button><button id="csv">Export CSV ↓</button></div>
+<div class="stats" id="stats"></div>
+<section><div class="row"><h2>Tracking error</h2><small>Last 12 s · ±2 m</small></div><canvas id="chart" width="840" height="100"></canvas><small id="alert"></small></section>
+</div>
+<section><h2>Scenario controls</h2>
+<label for="scenario">Traffic</label><select id="scenario"></select>
+<label for="weather">Weather</label><select id="weather"><option value="clear">Clear</option><option value="rain">Rain</option><option value="fog">Fog</option></select>
+<label for="sight">Obstacle detection range</label><select id="sight"><option value="Infinity">Unlimited</option><option>15</option><option>25</option><option>40</option><option>60</option></select>
+<label><input type="checkbox" id="guard"> Limit speed and enable emergency braking</label>
+<small id="distanceInfo"></small><progress id="stopBar" max="100" value="0"></progress>
+<button id="demo">Try 25 m in rain</button>
+<label for="mode">Lane sensor</label><select id="mode"><option value="camera">Pixel camera</option><option value="learned">Trained pixel classifier</option><option value="scan">Original scanline</option></select>
+<label class="row" for="target">Target speed <output id="speedOut"></output></label><input id="target" type="range" min="5" max="32" value="22">
+<label class="row" for="grip">Grip <output id="gripOut"></output></label><input id="grip" type="range" min="30" max="100" value="100">
+<label class="row" for="noise">Pixel dropout <output id="noiseOut"></output></label><input id="noise" type="range" min="0" max="100" value="3">
+<label><input type="checkbox" id="auto" checked> Enable controller</label>
+<small>Disable for arrow keys or hold the buttons below.</small><div class="actions" style="touch-action:none"><button id="left">←</button><button id="up">Gas</button><button id="down">Brake</button><button id="right">→</button></div>
+<hr><div class="row"><b>Camera input</b><small id="detected"></small></div>
+<canvas id="sensor" width="240" height="84"></canvas>
+<small id="caption">White pixels are synthetic lane paint. Teal dots mark accepted lane centers.</small>
+</section></div></div>
+<section id="bench" hidden><div class="row"><h1>Sensor comparison</h1><button id="json">Raw results ↓</button></div>
+<div id="studyGrid">
+<article><h2>Stopping in limited visibility</h2>
+<p>Failures per three target speeds. Each cell compares standard driving with the speed limit and emergency brake enabled.</p>
+<table id="matrix"><thead><tr><th>Range</th><th>Clear</th><th>Rain</th><th>Fog</th></tr></thead><tbody id="pairs"></tbody></table>
+<p id="trade"></p><small>One seed, stationary roadblock, pixel camera. Select Try 25 m in rain in the simulator to replay a case.</small></article>
+<article><h2>Highway frames</h2><select id="frame" aria-label="Road image"></select>
+<svg id="points" viewBox="0 0 960 250" role="img" aria-label="Estimated left and right lane positions at two image rows"></svg>
+<small>White rings show approximate reference points. <span style="color:#fbb970">Orange shows edges.</span> <span style="color:#74ebd0">Teal shows paint.</span></small>
+<p id="errors"></p><small>Six Udacity stills, 24 estimated positions. Independent from the driving controller. The schematic connects samples at image rows 360 and 480.</small></article></div>
+<h2>Standard trials</h2><p>162 recorded trials · 6 scenarios × 3 weather settings × 3 seeds × 3 sensors. Each trial runs for up to 30 simulated seconds. The table uses fixed presets, independent of the simulator controls.</p>
+<div class="scroll"><table><thead><tr><th>Sensor</th><th>Weather</th><th>Trials</th><th>Mean RMSE</th><th>Lane loss</th><th>Failures</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p>RMSE measures lateral error against the planned path. Lane loss includes the scripted four-second outage in three trials per row. A failure is a collision or a departure from the permitted corridor.</p>
+<h2>What changed in fog?</h2><p>The camera rejects rows with missing or inconsistent markings. This reduced average path error in the fog trials but produced more missing estimates. Braking on missing observations can also reduce distance traveled. Compare all three measures before choosing a sensor.</p></section>
+<footer>Local simulation · Fixed 60 Hz physics · Synthetic pixels and scripted traffic · For education only</footer>
+</main><script>/*BUNDLE*/</script></body></html>

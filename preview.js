@@ -1,0 +1,30 @@
+const {chromium}=require('playwright')
+const {pathToFileURL}=require('node:url')
+const assert=require('node:assert/strict')
+async function run(){
+ const browser=await chromium.launch()
+ try{
+  const page=await browser.newPage({viewport:{width:1440,height:980}})
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto(pathToFileURL(require('node:path').resolve('index.html')).href)
+  await page.waitForFunction(()=>Number(document.getElementById('velocity').textContent)>5)
+  await page.click('#pause')
+  await page.screenshot({path:'simulator.png',fullPage:true})
+  await page.selectOption('#weather','rain')
+  await page.click('#demo')
+  assert(await page.isChecked('#guard'))
+  await page.click('#view')
+  await page.click('#results')
+  assert.equal(await page.locator('#summary tr').count(),9)
+  assert.equal(await page.locator('#pairs tr').count(),4)
+  await page.selectOption('#frame','solidYellowLeft')
+  assert.equal(await page.locator('#points circle').count(),12)
+  await page.screenshot({path:'benchmarks.png',fullPage:true})
+  await page.click('#lab')
+  await page.setViewportSize({width:390,height:844})
+  await page.screenshot({path:'mobile.png',fullPage:true})
+  assert.deepEqual(errors,[])
+ }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,0 +1,56 @@
+{
+  "solidWhiteCurve": {
+    "sha256": "f789c3b40646601e61aaee5571b50d1d2615424577c6428b5d085d9ec1986ac3",
+    "x": [
+      410,
+      586,
+      260,
+      784
+    ]
+  },
+  "solidWhiteRight": {
+    "sha256": "205beaa560933d14202ce3f17d8dd6d9eb430ee90154eb8008cea4a0b91b88fe",
+    "x": [
+      408,
+      575,
+      235,
+      752
+    ]
+  },
+  "solidYellowCurve": {
+    "sha256": "0aa00e00772c23ec2726f6dac2b88ca4092cb2db5621869cd155034f34900092",
+    "x": [
+      420,
+      553,
+      245,
+      740
+    ]
+  },
+  "solidYellowCurve2": {
+    "sha256": "40389c58dba72e9deb2612bc83b586abf2300c671a3378482d99fbdefe144557",
+    "x": [
+      420,
+      566,
+      245,
+      770
+    ]
+  },
+  "solidYellowLeft": {
+    "sha256": "0b4186b893df94d642b9f67d8f363ebb9277753b21263309957b649121f1bd6e",
+    "x": [
+      403,
+      570,
+      228,
+      760
+    ]
+  },
+  "whiteCarLaneSwitch": {
+    "sha256": "6482b96813475cc0b92f0bdcb3bbe6ca39411bc8270701ddaf9d5938cc5af8b1",
+    "x": [
+      424,
+      588,
+      267,
+      790
+    ]
+  }
+}

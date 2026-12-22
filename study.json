@@ -1,0 +1,2619 @@
+{
+  "summary": [
+    {
+      "sky": "clear",
+      "mode": "camera",
+      "trials": 30,
+      "failures": 8
+    },
+    {
+      "sky": "clear",
+      "mode": "scan",
+      "trials": 30,
+      "failures": 8
+    },
+    {
+      "sky": "rain",
+      "mode": "camera",
+      "trials": 30,
+      "failures": 14
+    },
+    {
+      "sky": "rain",
+      "mode": "scan",
+      "trials": 30,
+      "failures": 14
+    },
+    {
+      "sky": "fog",
+      "mode": "camera",
+      "trials": 30,
+      "failures": 10
+    },
+    {
+      "sky": "fog",
+      "mode": "scan",
+      "trials": 30,
+      "failures": 10
+    }
+  ],
+  "worst": {
+    "config": {
+      "speed": 24,
+      "sky": "rain",
+      "distance": 18,
+      "seed": 17,
+      "mode": "camera"
+    },
+    "failed": true,
+    "frames": 36,
+    "clearance": 0,
+    "status": "Collision",
+    "trace": [
+      {
+        "frames": 6,
+        "s": 2.3728401121413776,
+        "v": 23.54500000000001,
+        "error": -0.2930350069831559,
+        "status": "Braking"
+      },
+      {
+        "frames": 12,
+        "s": 4.697577275042999,
+        "v": 23.090000000000018,
+        "error": -0.504607305216234,
+        "status": "Braking"
+      },
+      {
+        "frames": 18,
+        "s": 6.973183971442095,
+        "v": 22.635000000000026,
+        "error": -0.6492407605807861,
+        "status": "Braking"
+      },
+      {
+        "frames": 24,
+        "s": 9.199626598915852,
+        "v": 22.180000000000035,
+        "error": -0.739961787576332,
+        "status": "Braking"
+      },
+      {
+        "frames": 30,
+        "s": 11.377437572375921,
+        "v": 21.725000000000044,
+        "error": -0.7878693656125689,
+        "status": "Braking"
+      },
+      {
+        "frames": 36,
+        "s": 13.507442190537352,
+        "v": 21.270000000000053,
+        "error": -0.8024787504506452,
+        "status": "Collision"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 18,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 36,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 18,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 36,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 18,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 36,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 18,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 36,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 18,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 37,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 18,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 37,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 18,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 37,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 18,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 37,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 18,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 38,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 18,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 38,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 18,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 38,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 18,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 38,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 18,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 51,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 18,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 51,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 18,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 51,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 18,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 51,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 18,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 53,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 18,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 53,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 18,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 53,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 18,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 53,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 18,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 55,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 18,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 55,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 18,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 55,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 18,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 55,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 30,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 73,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 30,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 73,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 30,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 73,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 30,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 73,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 30,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 76,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 30,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 76,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 30,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 76,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 30,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 76,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 30,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 80,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 30,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 80,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 30,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 80,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 30,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 80,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 18,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 99,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 18,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 99,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 18,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 99,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 18,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 99,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 30,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 112,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 30,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 112,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 30,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 112,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 30,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 112,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 45,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 128,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 45,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 128,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 45,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 128,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 45,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 128,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 30,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 139,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 30,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 139,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 30,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 139,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 30,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 139,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 45,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 146,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 45,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 146,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 45,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 146,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 45,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 146,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 45,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 187,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 45,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 187,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 45,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 187,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 45,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 187,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 60,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 208,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 60,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 208,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 60,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": true,
+      "frames": 208,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 60,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": true,
+      "frames": 208,
+      "clearance": 0,
+      "status": "Collision",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 18,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 1.496,
+      "status": "Lane lost",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 18,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 1.496,
+      "status": "Lane lost",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 18,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 1.498,
+      "status": "Braking",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 18,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 1.504,
+      "status": "Braking",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 30,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.49,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 30,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.49,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 30,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.491,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 30,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.491,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 18,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.867,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 18,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.867,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 18,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.941,
+      "status": "Lane lost",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 18,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.956,
+      "status": "Lane lost",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 30,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 30,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 30,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 30,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 45,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 45,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 45,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 45,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 45,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 45,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 45,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 45,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 60,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 60,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 60,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 60,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 60,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 60,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 60,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 60,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 60,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 60,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.996,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 30,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.997,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 45,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.997,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 45,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.997,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 45,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.997,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 45,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.997,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 45,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.997,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 45,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.997,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 45,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.997,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 45,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.997,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 60,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.998,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 60,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.998,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 60,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.998,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 60,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.998,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 30,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.998,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 30,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.998,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 30,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.998,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 45,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.998,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 45,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.998,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 45,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.998,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 45,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.998,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 45,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.998,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 60,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.998,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 60,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.998,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 60,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.998,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 60,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.998,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 60,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 2.998,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 30,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 45,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.003,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 60,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.003,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 60,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.003,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 60,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.004,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 60,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.004,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 60,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.004,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 60,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.004,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 60,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.004,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 60,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.005,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 60,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.005,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 80,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.005,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 80,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.005,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 80,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.005,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "clear",
+        "distance": 80,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.005,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 30,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.006,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 45,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.006,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 45,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.011,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 80,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.015,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 80,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.015,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 80,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.015,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 80,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.018,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 80,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.018,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 80,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.018,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "clear",
+        "distance": 80,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.018,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 60,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.019,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 60,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.019,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 60,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.019,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 60,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.019,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "fog",
+        "distance": 80,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.02,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 80,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.023,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 80,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.023,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 80,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.024,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 24,
+        "sky": "rain",
+        "distance": 80,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.024,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 80,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.038,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 80,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.039,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 80,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.039,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "fog",
+        "distance": 80,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.044,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 80,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.072,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 80,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.072,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 80,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.072,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "clear",
+        "distance": 80,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.072,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 30,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.081,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 30,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.083,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 80,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.096,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 80,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.096,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 80,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.096,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 18,
+        "sky": "rain",
+        "distance": 80,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.096,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 80,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.115,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 80,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.116,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 80,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.116,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "fog",
+        "distance": 80,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.116,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 80,
+        "seed": 17,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.226,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 80,
+        "seed": 23,
+        "mode": "camera"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.226,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 80,
+        "seed": 23,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.226,
+      "status": "Following",
+      "trace": []
+    },
+    {
+      "config": {
+        "speed": 12,
+        "sky": "rain",
+        "distance": 80,
+        "seed": 17,
+        "mode": "scan"
+      },
+      "failed": false,
+      "frames": 600,
+      "clearance": 3.227,
+      "status": "Following",
+      "trace": []
+    }
+  ]
+}
